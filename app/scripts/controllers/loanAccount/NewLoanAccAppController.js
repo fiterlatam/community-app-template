@@ -2405,6 +2405,10 @@
                                             v = d ? {date: d, time: new Date(d.getTime())} : null;
                                         } else if (h.columnDisplayType === 'BOOLEAN' && v !== null && v !== undefined) {
                                             v = String(v === true || v === 'true' || v === 1 || v === '1');
+                                        } else if ((h.columnDisplayType === 'CODELOOKUP' || h.columnDisplayType === 'CODEVALUE' || h.columnDisplayType === 'INTEGER')
+                                            && typeof v === 'string' && /^-?\d+$/.test(v)) {
+                                            // El backend devuelve todo como texto; los combos comparan contra ids numéricos
+                                            v = Number(v);
                                         }
                                         row[h.columnName] = v;
                                     });
