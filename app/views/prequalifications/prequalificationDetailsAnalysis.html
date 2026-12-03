@@ -663,7 +663,7 @@
                                 {{'label.button.argueACase' | translate}}
                             </button>
 
-                            <button ng-if=" prequalificationType ==='renegotiations' || (prequalificationType ==='committeeapprovals' && (
+                            <button ng-if="(prequalificationType ==='committeeapprovals' && (
                                     ((groupData.status.value === 'PRE_COMMITTEE_D_PENDING_APPROVAL') && +groupData.totalApprovedAmount >= +groupData.totalRequestedAmount && +groupData.totalApprovedAmount <= 20000 )
                                     || ((groupData.status.value === 'PRE_COMMITTEE_D_PENDING_APPROVAL') && +groupData.totalApprovedAmount < +groupData.totalRequestedAmount && +groupData.totalRequestedAmount <= 20000 )
                                     || ((groupData.status.value === 'PRE_COMMITTEE_C_PENDING_APPROVAL_WITH_EXCEPTIONS' || groupData.status.value === 'PRE_COMMITTEE_C_PENDING_APPROVAL') && +groupData.totalApprovedAmount >= +groupData.totalRequestedAmount && +groupData.totalApprovedAmount <= 80000 )

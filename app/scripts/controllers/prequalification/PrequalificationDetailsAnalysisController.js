@@ -678,8 +678,8 @@
                 });
 
                 modalInstance.result.then(function (document) {
-                    // Al cerrar el modal con éxito, subir el documento
-                    scope.uploadDocument(document.description, document.file);
+                    // Sube la argumentación y regresa el caso al comité que propuso la renegociación
+                    scope.uploadDocument(document.description, document.file, true);
                 });
             };
 
@@ -721,17 +721,21 @@
                 });
             }
 
-            scope.uploadDocument = function (description, file) {
+            scope.uploadDocument = function (description, file, sendToCommittee) {
 
                 let fileNameWithoutExt = file.name.replace(/\.[^/.]+$/, "");
+                var data = {
+                    dpi: fileNameWithoutExt,
+                    description: description,
+                    file: file,
+                    comment: description
+                };
+                if (sendToCommittee === true) {
+                    data.sendToCommittee = true;
+                }
                 Upload.upload({
                     url: $rootScope.hostUrl + API_VERSION + '/prequalification/members/' + routeParams.groupId,
-                    data: {
-                        dpi: fileNameWithoutExt,
-                        description: description,
-                        file: file,
-                        comment: description
-                    },
+                    data: data,
                 }).then(function (data) {
                     if (!scope.$$phase) scope.$apply();
                     location.path('/prequalificationsmenu');
