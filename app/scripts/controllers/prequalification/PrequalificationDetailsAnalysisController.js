@@ -35,7 +35,9 @@
                         });
                         console.log(lastRenegotiation)
 
-                        scope.showArgueButton = lastRenegotiation.status === 'REJECTED';
+                        // E6-01: "Argumentar caso" es una de las tres opciones directas de la renegociación (aceptar, modificar, argumentar)
+                        scope.showArgueButton = ['PENDING', 'REJECTED'].indexOf(lastRenegotiation.status) !== -1
+                            && data.status && data.status.id === 1007;
                         // Si la última renegociación se rechazó y el caso ya salió de renegociación, regresó al comité por argumentación
                         scope.argumentedRenegotiation = (lastRenegotiation.status === 'REJECTED' && data.status && data.status.id !== 1007)
                             ? lastRenegotiation : null;
