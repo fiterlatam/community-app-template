@@ -5635,5 +5635,12 @@
   "approve": "approve",
   "reject": "reject",
   "error.msg.journal.entry.save.operation.failed": "An error encountered while processing the request. Please try again",
-  "----End---": "--End of file--- "
+  "----End---": "--End of file--- ",
+	"label.heading.argument.returnedToCommittee": "Case returned by renegotiation argument",
+	"label.argument.rejectedProposal": "Rejected renegotiation proposal",
+	"label.argument.months": "months",
+	"label.argument.proposedBy": "Proposed by",
+	"label.argument.rejectedBy": "Rejected by",
+	"label.argument.argument": "Argument",
+	"label.argument.noDocument": "The argument document was not found; check the prequalification documents."
 }
