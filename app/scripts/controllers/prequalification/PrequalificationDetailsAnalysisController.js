@@ -27,6 +27,7 @@
                 resourceFactory.prequalificationResource.get({groupId: routeParams.groupId}, function (data) {
                     scope.groupData = data;
                     scope.showArgueButton = false;
+                    scope.argumentedRenegotiation = null;
                     if(scope.groupData.renegotiations && scope.groupData.renegotiations.length){
                         console.log(scope.groupData.renegotiations)
                         let lastRenegotiation = scope.groupData.renegotiations.reduce((max, current) => {
@@ -35,6 +36,9 @@
                         console.log(lastRenegotiation)
 
                         scope.showArgueButton = lastRenegotiation.status === 'REJECTED';
+                        // Si la última renegociación se rechazó y el caso ya salió de renegociación, regresó al comité por argumentación
+                        scope.argumentedRenegotiation = (lastRenegotiation.status === 'REJECTED' && data.status && data.status.id !== 1007)
+                            ? lastRenegotiation : null;
                     }
 
                     scope.groupMembers = data.groupMembers;
@@ -670,6 +674,25 @@
 
             // -----------------------------Sección Argumentar caso--------------------------------
 
+            // Fecha y hora de la API ([año, mes, día, hora, minuto, ...]) en formato dd/mm/aaaa hh:mm
+            scope.formatDateTime = function (d) {
+                if (!Array.isArray(d)) { return d || ''; }
+                var p = function (n) { return ('0' + (n || 0)).slice(-2); };
+                return p(d[2]) + '/' + p(d[1]) + '/' + d[0] + (d.length > 3 ? ' ' + p(d[3]) + ':' + p(d[4]) : '');
+            };
+
+            // Documentos de la argumentación: los marcados como "Argumentación" o cargados desde el rechazo de la renegociación
+            scope.argumentDocuments = function () {
+                var r = scope.argumentedRenegotiation;
+                if (!r || !scope.prequalificationDocuments) { return []; }
+                var desde = Array.isArray(r.approvedDate) ? new Date(r.approvedDate[0], r.approvedDate[1] - 1, r.approvedDate[2]) : null;
+                return scope.prequalificationDocuments.filter(function (doc) {
+                    if ((doc.name || '').indexOf('Argumentación') === 0) { return true; }
+                    if (!desde || !Array.isArray(doc.dateCreated)) { return false; }
+                    return new Date(doc.dateCreated[0], doc.dateCreated[1] - 1, doc.dateCreated[2]) >= desde;
+                });
+            };
+
             // Abrir modal para argumentar caso
             scope.argueACase = function () {
                 var modalInstance = $uibModal.open({
@@ -679,7 +702,7 @@
 
                 modalInstance.result.then(function (document) {
                     // Sube la argumentación y regresa el caso al comité que propuso la renegociación
-                    scope.uploadDocument(document.description, document.file, true);
+                    scope.uploadDocument(document.description, document.file, true, 'Argumentación - ');
                 });
             };
 
@@ -721,11 +744,11 @@
                 });
             }
 
-            scope.uploadDocument = function (description, file, sendToCommittee) {
+            scope.uploadDocument = function (description, file, sendToCommittee, namePrefix) {
 
                 let fileNameWithoutExt = file.name.replace(/\.[^/.]+$/, "");
                 var data = {
-                    dpi: fileNameWithoutExt,
+                    dpi: (namePrefix || '') + fileNameWithoutExt,
                     description: description,
                     file: file,
                     comment: description

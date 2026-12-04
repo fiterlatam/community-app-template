@@ -1065,7 +1065,7 @@
                                 <td>{{document.name}}</td>
                                 <td>{{document.description}}</td>
                                 <td>{{document.fileName}}</td>
-                                <td>{{document.documentType}}</td>
+                                <td>{{document.documentType}}<span ng-if="document.guaranteeNo && document.documentType != 'Documentacion Deudora'"> {{document.guaranteeNo}}</span></td>
                                 <td>{{document.documentMetaData?document.documentMetaData:'N/A'}}</td>
                                 <td>
                                     <a target="_blank" ng-click="downloadSingleDoc(document)"><i

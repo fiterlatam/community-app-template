@@ -2481,6 +2481,10 @@
                 });
             };
 
+            // Documentos PAE: la API trae documentTypeId (categoría) y guaranteeNo (número de garantía) tal como se guardaron
+            var paeDocCategory = function (d) { return d.documentTypeId != null ? d.documentTypeId : d.documentType; };
+            var paeDocGuaranteeNo = function (d) { return parseInt(d.guaranteeNo != null ? d.guaranteeNo : d.documentPurpose, 10) || 1; };
+
             /** Reconstruye "Guarantee evaluation" (tipos y cantidades) y liga los documentos ya cargados a su casilla. */
             scope.applyEditGuarantees = function () {
                 if (!scope.paeRequiredGuaranteeOptions) { return; }
@@ -2504,8 +2508,8 @@
                         + garantiaTypes.filter(function (t) { return t === name; }).length;
                     var docMax = 0;
                     docs.forEach(function (d) {
-                        if (String(d.documentType) === String(option.id)) {
-                            docMax = Math.max(docMax, parseInt(d.documentPurpose, 10) || 1);
+                        if (String(paeDocCategory(d)) === String(option.id)) {
+                            docMax = Math.max(docMax, paeDocGuaranteeNo(d));
                         }
                     });
                     var qty = Math.max(rowsCount, docMax);
@@ -2517,12 +2521,12 @@
                 });
 
                 docs.forEach(function (d) {
-                    var option = scope.paeRequiredGuaranteeOptions.find(function (o) { return String(o.id) === String(d.documentType); });
+                    var option = scope.paeRequiredGuaranteeOptions.find(function (o) { return String(o.id) === String(paeDocCategory(d)); });
                     if (!option || !option.extraData) { return; }
                     var requiredDoc = option.extraData.find(function (r) { return norm(r.documentName) === norm(d.name); });
                     if (!requiredDoc) { return; }
                     var key = 'GUARANTEEDOC_' + requiredDoc.id;
-                    var idx = (parseInt(d.documentPurpose, 10) || 1) - 1;
+                    var idx = paeDocGuaranteeNo(d) - 1;
                     if (!scope.paeRequiredGuaranteeDocuments[key]) { scope.paeRequiredGuaranteeDocuments[key] = []; }
                     scope.paeRequiredGuaranteeDocuments[key][idx] = {
                         name: d.name,

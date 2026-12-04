@@ -429,6 +429,35 @@
                     </button>
                 </div>
 
+                <!-- Caso regresado al comité por argumentación de renegociación -->
+                <div ng-if="argumentedRenegotiation && prequalificationType =='committeeapprovals'" class="alert alert-info">
+                    <h3><i class="fa fa-comments"></i> {{'label.heading.argument.returnedToCommittee' | translate}}</h3>
+                    <hr />
+                    <p>
+                        <strong>{{'label.argument.rejectedProposal' | translate}}:</strong>
+                        Q{{argumentedRenegotiation.proposedAmount | number}} · {{argumentedRenegotiation.proposedTerm}} {{'label.argument.months' | translate}} · {{argumentedRenegotiation.proposedInterest}} %
+                        <span ng-if="argumentedRenegotiation.comments">— "{{argumentedRenegotiation.comments}}"</span>
+                    </p>
+                    <p>
+                        <strong>{{'label.argument.proposedBy' | translate}}:</strong>
+                        {{argumentedRenegotiation.createdByFirstname}} {{argumentedRenegotiation.createdByLastname}} ({{formatDateTime(argumentedRenegotiation.createdDate)}})
+                        &nbsp;·&nbsp;
+                        <strong>{{'label.argument.rejectedBy' | translate}}:</strong>
+                        {{argumentedRenegotiation.approvedByFirstname}} {{argumentedRenegotiation.approvedByLastname}} ({{formatDateTime(argumentedRenegotiation.approvedDate)}})
+                    </p>
+                    <div ng-if="argumentDocuments().length">
+                        <strong>{{'label.argument.argument' | translate}}:</strong>
+                        <ul>
+                            <li ng-repeat="document in argumentDocuments()">
+                                "{{document.description}}" — {{document.fileName}}
+                                <a ng-click="downloadDocument(document)"><i class="fa fa-cloud-download"></i></a>
+                                <a ng-show="document.fileIsImage" ng-click="previewDocument(document)"><i class="fa fa-eye"></i></a>
+                            </li>
+                        </ul>
+                    </div>
+                    <p ng-if="!argumentDocuments().length">{{'label.argument.noDocument' | translate}}</p>
+                </div>
+
                 <div ng-if="groupData.renegotiations && prequalificationType =='renegotiations' || prequalificationType =='committeeapprovals' "
                     class="alert alert-warning">
                     <h3>{{'label.heading.renegotiationDetails'|translate}}</h3>
@@ -502,6 +531,7 @@
                     <table class="table" ng-if="paeLoandocuments.length > 0">
                         <thead>
                         <tr class="graybg">
+                            <th>{{'label.heading.type' | translate}}</th>
                             <th>{{'label.heading.name' | translate}}</th>
                             <th>{{'label.heading.description' | translate}}</th>
                             <th>{{'label.heading.filename' | translate}}</th>
@@ -510,6 +540,7 @@
                         </thead>
                         <tbody>
                         <tr ng-repeat="document in paeLoandocuments">
+                            <td>{{document.documentType}}<span ng-if="document.guaranteeNo && document.documentType != 'Documentacion Deudora'"> {{document.guaranteeNo}}</span></td>
                             <td>{{document.name}}</td>
                             <td>{{document.description}}</td>
                             <td>{{document.fileName}}</td>
@@ -520,7 +551,7 @@
                             </td>
                         </tr>
                         <tr>
-                            <td colspan="4">
+                            <td colspan="5">
                                 <div class="text-right">
                                     <button class="btn btn-primary" ng-show="!showDownloading"
                                             ng-click="downloadAllPaeDocuments()"><i class="fa fa-file-zip-o"></i> {{'label.button.download.all'|translate}}</button>
