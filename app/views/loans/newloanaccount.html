@@ -1,4 +1,10 @@
 <div ng-controller="NewLoanAccAppController" class="content-container">
+    <div class="loading-overlay" ng-show="isSubmitting">
+        <div class="loading-overlay-content">
+            <i class="fa fa-spinner fa-spin fa-3x"></i>
+            <p>{{'label.button.processing' | translate}}...</p>
+        </div>
+    </div>
     <ul class="breadcrumb">
         <li ng-show="groupName">
             <a href="#/viewgroup/{{groupId}}">
@@ -1956,7 +1962,7 @@
                             {{'label.button.cancel' | translate}}
                         </button>
                         <button id="save" type="submit" has-permission='CREATE_LOAN' class="btn btn-primary"
-                                ng-show="loanaccountinfo" wz-next>{{'label.button.submit' | translate}}
+                                ng-show="loanaccountinfo" ng-disabled="isSubmitting" wz-next>{{'label.button.submit' | translate}}
                         </button>
                     </div>
                     <hr>

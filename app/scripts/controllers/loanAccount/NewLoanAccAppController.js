@@ -1,6 +1,8 @@
 (function (module) {
     mifosX.controllers = _.extend(module, {
         NewLoanAccAppController: function (scope, routeParams, resourceFactory, location,$uibModal, dateFilter, uiConfigService, WizardHandler, translate, API_VERSION, Upload, $rootScope, $timeout) {
+            // Evita la creación duplicada de solicitudes (doble clic) mientras la petición está en curso
+            scope.isSubmitting = false;
             scope.previewRepayment = false;
             scope.clientId = routeParams.clientId;
             scope.draftId = routeParams.draftId;
@@ -1190,6 +1192,9 @@
             };
 
             scope.submit = function (justAssignValues) {
+                if (!justAssignValues && scope.isSubmitting) {
+                    return;
+                }
                 // if (WizardHandler.wizard().getCurrentStep() != scope.noOfTabs) {
                 //     WizardHandler.wizard().next();
                 //     return;
@@ -1348,12 +1353,15 @@
                         this.formData.draftId = scope.draftId;
                     }
 
+                    scope.isSubmitting = true;
                     resourceFactory.loanResource.save(this.formData, function (data) {
                         if(data.loanId){
                             scope.uploadDocuments(data.loanId)
                             scope.uploadPaeDocuments(data.loanId)
                         }
                         location.path('/viewloanaccount/' + data.loanId);
+                    }, function () {
+                        scope.isSubmitting = false;
                     });
                 } else {
                     scope.partialSave()
