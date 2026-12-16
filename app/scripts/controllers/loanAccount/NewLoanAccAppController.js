@@ -1914,23 +1914,38 @@
 
                 var file = $files[0];
                 var maxSize = 5; // 5MB
-                if (file) {
-                    let size = file.size;
-                    if ((size / (1024 * 1024)).toFixed(1) > maxSize) {
-                        alert('File size: ' + (size / (1024 * 1024)).toFixed(1) + 'MB exceeds limit: ' + maxSize + 'MB. Please select a smaller file.');
-                        // Clear the file input element
-                        var inputElement = document.getElementById('grFile_' + parentIndex + '_' + childIndex);
+                // Limpia el archivo rechazado del campo (los inputs se llaman grFile_X_Y_r o grFile_X_Y_nr)
+                var rejectGuarantyFile = function () {
+                    ['_r', '_nr'].forEach(function (suffix) {
+                        var inputElement = document.getElementById('grFile_' + parentIndex + '_' + childIndex + suffix);
                         if (inputElement) {
                             inputElement.value = '';
                         }
-                        // Clear the ng-model binding
-                        if (scope.guarantyFiles && scope.guarantyFiles[parentIndex]) {
-                            scope.guarantyFiles[parentIndex][childIndex] = null;
-                        }
-                        // Remove any previously stored doc data for this slot
-                        if (scope.paeRequiredGuaranteeDocuments["GUARANTEEDOC_"+(currentDoc.id)]) {
-                            delete scope.paeRequiredGuaranteeDocuments["GUARANTEEDOC_"+(currentDoc.id)][parentIndex];
-                        }
+                    });
+                    // Clear the ng-model binding
+                    if (scope.guarantyFiles && scope.guarantyFiles[parentIndex]) {
+                        scope.guarantyFiles[parentIndex][childIndex] = null;
+                    }
+                    // Remove any previously stored doc data for this slot
+                    if (scope.paeRequiredGuaranteeDocuments["GUARANTEEDOC_"+(currentDoc.id)]) {
+                        delete scope.paeRequiredGuaranteeDocuments["GUARANTEEDOC_"+(currentDoc.id)][parentIndex];
+                    }
+                };
+                if (file) {
+                    // E1-07: el atributo accept solo filtra el diálogo; con "Mostrar todos los archivos" se puede elegir otro tipo
+                    var allowedExtensions = acceptedExtensionsFor(currentDoc.acceptedFormat);
+                    if (allowedExtensions && !hasAllowedExtension(file.name, allowedExtensions)) {
+                        alert(translate.instant('error.msg.pae.document.invalid.format', {
+                            format: currentDoc.acceptedFormat,
+                            extensions: allowedExtensions.map(function (ext) { return '.' + ext; }).join(', ')
+                        }));
+                        rejectGuarantyFile();
+                        return;
+                    }
+                    let size = file.size;
+                    if ((size / (1024 * 1024)).toFixed(1) > maxSize) {
+                        alert('File size: ' + (size / (1024 * 1024)).toFixed(1) + 'MB exceeds limit: ' + maxSize + 'MB. Please select a smaller file.');
+                        rejectGuarantyFile();
                         return;
                     }
                 }
@@ -1988,6 +2003,27 @@
                     }
                 }
                 scope.requiresGuaranteeDocuments =  requiresGuaranteeDocs;
+            }
+
+            var PAE_FORMAT_EXTENSIONS = {
+                'PDF': ['pdf'],
+                'IMAGE': ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp', 'heic'],
+                'PDF/IMAGE': ['pdf', 'jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp', 'heic'],
+                'WORD': ['doc', 'docx'],
+                'EXCEL': ['xls', 'xlsx']
+            };
+
+            /** Extensiones permitidas para el formato del documento requerido; null si el formato no restringe. */
+            function acceptedExtensionsFor(typeAccepted) {
+                if (!typeAccepted) {
+                    return null;
+                }
+                return PAE_FORMAT_EXTENSIONS[String(typeAccepted).trim().toUpperCase()] || null;
+            }
+
+            function hasAllowedExtension(fileName, allowedExtensions) {
+                var match = /\.([a-z0-9]+)$/i.exec(fileName || '');
+                return !!match && allowedExtensions.indexOf(match[1].toLowerCase()) !== -1;
             }
 
             scope.processAcceptedType= function (typeAccepted){

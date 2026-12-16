@@ -2732,6 +2732,7 @@
   "error.msg.user.duplicate.username": "User with username `{{params[0].value}}` already exists.",
   "error.msg.user.duplicate.dpi": "User with DPI `{{params[0].value}}` already exists.",
   "error.msg.document.delete.not.owner": "Only the user who uploaded the document can delete it.",
+  "error.msg.pae.document.invalid.format": "This document only accepts {{format}} files ({{extensions}}).",
   "#------": "------------",
   "#Admin-Organization": "....",
   "#Anchors": "..",

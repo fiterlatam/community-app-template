@@ -2518,6 +2518,7 @@
 	"error.msg.user.duplicate.username": "Un usuario con el nombre de usuario `{{params[0].value}}` ya existe.",
 	"error.msg.user.duplicate.dpi": "Ya existe un usuario con el DPI `{{params[0].value}}`.",
 	"error.msg.document.delete.not.owner": "Solo quien cargó el documento puede eliminarlo.",
+	"error.msg.pae.document.invalid.format": "Este documento solo acepta archivos {{format}} ({{extensions}}).",
 	"label.heading.bulkloanreassignment": "Reasignación de Préstamo en masa",
 	"label.heading.clients": "Clientes",
 	"label.heading.createemployee": "Crear empleado",
