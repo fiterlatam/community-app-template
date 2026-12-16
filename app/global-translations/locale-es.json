@@ -2519,6 +2519,7 @@
 	"error.msg.user.duplicate.dpi": "Ya existe un usuario con el DPI `{{params[0].value}}`.",
 	"error.msg.document.delete.not.owner": "Solo quien cargó el documento puede eliminarlo.",
 	"error.msg.pae.document.invalid.format": "Este documento solo acepta archivos {{format}} ({{extensions}}).",
+	"error.msg.pae.pagare.required.fields": "Faltan datos necesarios para emitir el pagaré:",
 	"label.heading.bulkloanreassignment": "Reasignación de Préstamo en masa",
 	"label.heading.clients": "Clientes",
 	"label.heading.createemployee": "Crear empleado",

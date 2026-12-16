@@ -819,6 +819,61 @@
 
             scope.datatableAccordionOpen = {};
 
+            /**
+             * E2-01: campos que usan las plantillas del pagaré (PromissoryNoteTemplateOne..Six). En la base admiten NULL,
+             * así que el wizard no los pedía; aquí se marcan como obligatorios (asterisco y ng-required) y
+             * validatePagareRequiredFields impide enviar la solicitud sin ellos. El guardado parcial no se bloquea.
+             */
+            var PAGARE_REQUIRED_COLUMNS = {
+                'p_solicitante': ['direccion_notificaciones', 'readWrite_cd_puede_leer_escribir'],
+                'p_destino': ['loanPurposeOptionsPAE_cd_destino', 'detalle_del_destino_de_credito'],
+                'p_fiador': ['primer_nombre', 'primer_apellido', 'DPI_fiador_tercero', 'direccion_notificaciones',
+                    'readWrite_cd_puede_leer_escribir']
+            };
+
+            function markPagareRequiredColumns(datatable) {
+                var columns = datatable && PAGARE_REQUIRED_COLUMNS[datatable.registeredTableName];
+                if (!columns || !datatable.columnHeaderData) { return; }
+                angular.forEach(datatable.columnHeaderData, function (column) {
+                    if (columns.indexOf(column.columnName) !== -1) {
+                        column.isColumnNullable = false;
+                    }
+                });
+            }
+
+            function isBlankValue(value) {
+                return value === undefined || value === null || (typeof value === 'string' && value.trim() === '');
+            }
+
+            /** Revisa los campos del pagaré en cada fila (solicitante, cada destino y, si aplica, cada fiador). */
+            scope.validatePagareRequiredFields = function () {
+                if (!scope.datatables || !scope.formData.datatables) { return true; }
+                var missing = [];
+                angular.forEach(scope.datatables, function (datatable, index) {
+                    var tableName = datatable.registeredTableName;
+                    var columns = PAGARE_REQUIRED_COLUMNS[tableName];
+                    var tableData = scope.formData.datatables[index];
+                    if (!columns || !tableData || !tableData.data) { return; }
+                    if (tableName === 'p_fiador' && !scope.shouldShowFiadorStep()) { return; }
+                    var rows = datatable._isMultiple ? tableData.data : [tableData.data];
+                    angular.forEach(rows, function (row, rowIndex) {
+                        var fields = columns.filter(function (columnName) { return isBlankValue(row && row[columnName]); })
+                            .map(function (columnName) {
+                                return tableName === 'p_fiador' ? scope.fiadorLabel(columnName) : translate.instant(columnName);
+                            });
+                        if (fields.length) {
+                            var rowLabel = translate.instant(tableName) + (datatable._isMultiple ? ' ' + (rowIndex + 1) : '');
+                            missing.push(rowLabel + ': ' + fields.join(', '));
+                        }
+                    });
+                });
+                if (missing.length) {
+                    alert(translate.instant('error.msg.pae.pagare.required.fields') + '\n\n' + missing.join('\n'));
+                    return false;
+                }
+                return true;
+            };
+
             scope.handleDatatables = function (datatables) {
                 if (!_.isUndefined(datatables) && datatables.length > 0) {
                     scope.formData.datatables = [];
@@ -832,6 +887,7 @@
                         datatable._isMultiple = !!hasIdPk;
                         var isMultiple = datatable._isMultiple;
                         scope.updateColumnHeaders(datatable.columnHeaderData);
+                        markPagareRequiredColumns(datatable);
 
                         if (isMultiple) {
                             scope.formData.datatables[index] = {
@@ -1336,6 +1392,10 @@
                 if (!justAssignValues) {
 
                     if (!scope.validatRequiredPaeDocs()){
+                        return;
+                    }
+
+                    if (!scope.validatePagareRequiredFields()) {
                         return;
                     }
 
