@@ -5643,5 +5643,14 @@
 	"label.argument.proposedBy": "Proposed by",
 	"label.argument.rejectedBy": "Rejected by",
 	"label.argument.argument": "Argument",
-	"label.argument.noDocument": "The argument document was not found; check the prequalification documents."
+	"label.argument.noDocument": "The argument document was not found; check the prequalification documents.",
+	"label.fiador.YesNo_cd_conoce_ingresos": "The guarantor knows the daily, weekly and monthly income",
+	"label.fiador.YesNo_cd_conoce_precios_venta_compra": "The guarantor knows sale and purchase prices",
+	"label.fiador.YesNo_cd_conoce_frecuencia_compra_inventario": "The guarantor knows how often inventory or raw material is purchased",
+	"label.fiador.YesNo_cd_conoce_proveedores_costos_lugar": "The guarantor knows suppliers, costs and location",
+	"label.fiador.YesNo_cd_maneja_negocio": "The guarantor runs the business",
+	"label.fiador.YesNo_cd_negocio_inscrito_RTU": "The guarantor's business is registered in the RTU",
+	"label.fiador.YesNo_cd_patente_comercio_nombre_cliente": "The business has a commercial license in the guarantor's name",
+	"label.fiador.YesNo_cd_facturas_recibos_de_compra_cliente": "There are invoices or purchase receipts in the guarantor's name",
+	"label.fiador.YesNo_cd_tarjeta_salud_cliente": "The health card is in the guarantor's name"
 }

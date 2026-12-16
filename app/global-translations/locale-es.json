@@ -5422,5 +5422,14 @@
 	"label.argument.proposedBy": "Propuesta por",
 	"label.argument.rejectedBy": "Rechazada por",
 	"label.argument.argument": "Argumentación",
-	"label.argument.noDocument": "No se encontró el documento de la argumentación; revise los documentos de la precalificación."
+	"label.argument.noDocument": "No se encontró el documento de la argumentación; revise los documentos de la precalificación.",
+	"label.fiador.YesNo_cd_conoce_ingresos": "El fiador conoce los ingresos diarios, semanales y mensuales",
+	"label.fiador.YesNo_cd_conoce_precios_venta_compra": "El fiador conoce precios de venta y precio de compra",
+	"label.fiador.YesNo_cd_conoce_frecuencia_compra_inventario": "El fiador conoce la frecuencia de compra de inventario o materia prima",
+	"label.fiador.YesNo_cd_conoce_proveedores_costos_lugar": "El fiador conoce proveedores, costos y lugar",
+	"label.fiador.YesNo_cd_maneja_negocio": "El fiador maneja el negocio",
+	"label.fiador.YesNo_cd_negocio_inscrito_RTU": "En el RTU aparece inscrito el negocio del fiador",
+	"label.fiador.YesNo_cd_patente_comercio_nombre_cliente": "El negocio tiene patente de comercio a nombre del fiador",
+	"label.fiador.YesNo_cd_facturas_recibos_de_compra_cliente": "Hay facturas o recibos de compra a nombre del fiador",
+	"label.fiador.YesNo_cd_tarjeta_salud_cliente": "La tarjeta de salud está a nombre del fiador"
 }

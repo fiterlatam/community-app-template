@@ -1875,6 +1875,17 @@
                 'fiador moral': ['YesNo_cd_dispuesto_firmar_solicitud_titulo'],
                 'otorgante de la garantía': ['YesNo_cd_dispuesto_firmar_solicitud_titulo']
             };
+            /**
+             * E5-01: p_fiador comparte nombres de columna con p_solicitante, así que sus preguntas usaban los textos de la
+             * clienta ("Cliente maneja el negocio"...). En la sección del fiador se usa primero "label.fiador.<columna>" y,
+             * si no existe, la etiqueta general de la columna.
+             */
+            scope.fiadorLabel = function (columnName) {
+                var key = 'label.fiador.' + columnName;
+                var text = translate.instant(key);
+                return (text && text !== key) ? text : translate.instant(columnName);
+            };
+
             scope.showFiadorColumn = function (columnName, dtIndex, rowIndex) {
                 if (!scope.fiadorDatatable || scope.fiadorDatatableIndex == null) { return true; }
                 if (FIADOR_ALWAYS_SHOW_COLUMNS.indexOf(columnName) !== -1) { return true; }
