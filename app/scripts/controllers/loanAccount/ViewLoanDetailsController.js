@@ -577,6 +577,27 @@
 
             };
 
+
+            // Nombre y carpeta de cada archivo dentro del ZIP de "Descargar todo" (E1-09, E1-11, E1-12, E1-17):
+            // nombre que se le dio al documento + id + la extensión del archivo original, sin "/" ni caracteres
+            // inválidos (una "/" creaba subcarpetas), y carpeta según el tipo real del archivo.
+            scope.zipEntryFor = function (doc) {
+                var original = doc.fileName || doc.name || ('documento_' + doc.id);
+                var dot = original.lastIndexOf('.');
+                var ext = dot !== -1 ? original.substring(dot).toLowerCase() : '';
+                var base = (doc.name || doc.description || 'documento').replace(/\.[a-z0-9]{1,5}$/i, '');
+                base = base.replace(/[\\/:*?"<>|]+/g, '_').replace(/\s+/g, ' ').trim() || 'documento';
+                var folder = 'OTROS';
+                if (ext === '.pdf') {
+                    folder = 'PDF';
+                } else if (['.xlsx', '.xls', '.csv'].indexOf(ext) !== -1) {
+                    folder = 'EXCEL';
+                } else if (['.jpg', '.jpeg', '.png', '.gif', '.bmp', '.webp', '.heic'].indexOf(ext) !== -1) {
+                    folder = 'IMAGENES';
+                }
+                return { folder: folder, name: base + '_' + doc.id + ext };
+            };
+
             // Add downloadAllPaeDocuments to scope
             scope.downloadAllPaeDocuments = function() {
                 if (!scope.paeLoandocuments || scope.paeLoandocuments.length === 0) {
@@ -584,8 +605,6 @@
                     return;
                 }
                 var zip = new JSZipService.getJSZip();
-                var pdfFolder = zip.folder('PDF');
-                var otherFolder = zip.folder('OTROS');
                 var count = 0;
                 var zipFilename = 'LOAN_' + (scope.loandetails.id || 'loan') + '_GARANTIAS.zip';
                 var failed = [];
@@ -624,7 +643,8 @@
 
                 scope.paeLoandocuments.forEach(function(doc) {
                     var url = scope.hostUrl + doc.docUrl;
-                    var filename =  doc.description || doc.fileName || ('document_' + doc.id);
+                    var entry = scope.zipEntryFor(doc);
+                    var filename = entry.name;
 
                     fetch(url, { headers: authHeader })
                         .then(function(response) {
@@ -632,9 +652,7 @@
                             return response.blob();
                         })
                         .then(function(blob) {
-                            var lowerName = filename.toLowerCase();
-                            var targetFolder = lowerName.endsWith('.pdf') ? pdfFolder : otherFolder;
-                            targetFolder.file(filename, blob);
+                            zip.folder(entry.folder).file(filename, blob);
 
                             count++;
                             if (count === scope.paeLoandocuments.length) {

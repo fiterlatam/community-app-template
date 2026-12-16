@@ -846,6 +846,27 @@
                 scope.showAllComments = !scope.showAllComments;
             }
 
+
+            // Nombre y carpeta de cada archivo dentro del ZIP de "Descargar todo" (E1-09, E1-11, E1-12, E1-17):
+            // nombre que se le dio al documento + id + la extensión del archivo original, sin "/" ni caracteres
+            // inválidos (una "/" creaba subcarpetas), y carpeta según el tipo real del archivo.
+            scope.zipEntryFor = function (doc) {
+                var original = doc.fileName || doc.name || ('documento_' + doc.id);
+                var dot = original.lastIndexOf('.');
+                var ext = dot !== -1 ? original.substring(dot).toLowerCase() : '';
+                var base = (doc.name || doc.description || 'documento').replace(/\.[a-z0-9]{1,5}$/i, '');
+                base = base.replace(/[\\/:*?"<>|]+/g, '_').replace(/\s+/g, ' ').trim() || 'documento';
+                var folder = 'OTROS';
+                if (ext === '.pdf') {
+                    folder = 'PDF';
+                } else if (['.xlsx', '.xls', '.csv'].indexOf(ext) !== -1) {
+                    folder = 'EXCEL';
+                } else if (['.jpg', '.jpeg', '.png', '.gif', '.bmp', '.webp', '.heic'].indexOf(ext) !== -1) {
+                    folder = 'IMAGENES';
+                }
+                return { folder: folder, name: base + '_' + doc.id + ext };
+            };
+
             // Add downloadAllPaeDocuments to scope
             scope.downloadAllDocuments = function() {
                 if (!scope.prequalificationDocuments || scope.prequalificationDocuments.length === 0) {
@@ -853,9 +874,6 @@
                     return;
                 }
                 var zip = new JSZipService.getJSZip();
-                var pdfFolder = zip.folder('PDF');
-                var excelFolder = zip.folder('EXCEL');
-                var otherFolder = zip.folder('OTROS');
                 var count = 0;
                 var zipFilename = (scope.groupData.prequalificationNumber || 'PRECAL_'+routeParams.groupId) + '_documents.zip';
                 var failed = [];
@@ -894,8 +912,8 @@
 
                 scope.prequalificationDocuments.forEach(function(doc) {
                     var url = scope.hostUrl + doc.docUrl;
-                    var documentName =  doc.name+'_'+doc.id || doc.description || ('document_' + doc.id);
-                    var fileName =  doc.fileName || doc.name || ('document_' + doc.id);
+                    var entry = scope.zipEntryFor(doc);
+                    var documentName = entry.name;
 
 
                     fetch(url, { headers: authHeader })
@@ -904,16 +922,7 @@
                             return response.blob();
                         })
                         .then(function(blob) {
-                            var lowerName = fileName.toLowerCase();
-                            var targetFolder;
-                            if (lowerName.endsWith('.pdf')) {
-                                targetFolder = pdfFolder;
-                            }else if(lowerName.endsWith('.xlsx') || lowerName.endsWith('.xls')|| lowerName.endsWith('.csv')){
-                                targetFolder=excelFolder
-                            } else {
-                                targetFolder = otherFolder;
-                            }
-                            targetFolder.file(documentName, blob);
+                            zip.folder(entry.folder).file(documentName, blob);
 
                             count++;
                             if (count === scope.prequalificationDocuments.length) {
@@ -948,9 +957,6 @@
                     return;
                 }
                 var zip = new JSZipService.getJSZip();
-                var pdfFolder = zip.folder('PDF');
-                var excelFolder = zip.folder('EXCEL');
-                var otherFolder = zip.folder('OTROS');
                 var count = 0;
                 var zipFilename = (scope.groupData.prequalificationNumber || 'PRECAL_'+routeParams.groupId) + '_documents.zip';
                 var failed = [];
@@ -991,9 +997,8 @@
 
                 scope.paeLoandocuments.forEach(function(doc) {
                     var url = scope.hostUrl + doc.docUrl;
-                    var fileName =  doc.fileName || doc.name || ('document_' + doc.id);
-                    var ext = fileName.lastIndexOf('.') !== -1 ? fileName.substring(fileName.lastIndexOf('.')) : '';
-                    var documentName = (doc.name + '_' + doc.id || doc.description || ('document_' + doc.id)) + ext;
+                    var entry = scope.zipEntryFor(doc);
+                    var documentName = entry.name;
 
 
                     fetch(url, { headers: authHeader })
@@ -1002,16 +1007,7 @@
                             return response.blob();
                         })
                         .then(function(blob) {
-                            var lowerName = fileName.toLowerCase();
-                            var targetFolder;
-                            if (lowerName.endsWith('.pdf')) {
-                                targetFolder = pdfFolder;
-                            }else if(lowerName.endsWith('.xlsx') || lowerName.endsWith('.xls')|| lowerName.endsWith('.csv')){
-                                targetFolder=excelFolder
-                            } else {
-                                targetFolder = otherFolder;
-                            }
-                            targetFolder.file(documentName, blob);
+                            zip.folder(entry.folder).file(documentName, blob);
 
                             count++;
                             if (count === scope.paeLoandocuments.length) {

@@ -191,7 +191,7 @@
 
                         <!-- Botón para enviar el comentario normal -->
                         <div class="text-right" ng-if="formData.comments && formData.comments.trim() !== ''">
-                            <button class="btn btn-success" ng-click="submitComment()">
+                            <button class="btn btn-success" ng-click="submitComment()" has-permission='PROCESSANALYSIS_PREQUALIFICATIONS'>
                                 <i class="fa fa-comment"></i> {{'label.anchor.save' | translate}}
                             </button>
                         </div>
@@ -208,7 +208,7 @@
                         <!-- Botón para enviar el comentario exepcion -->
                         <div class="text-right"
                             ng-if="formData.exceptionComment && formData.exceptionComment.trim() !== '' && (groupData.prequalificationType.value =='PAE' || prequalificationType == 'agency' || prequalificationType == 'committeeapprovals')">
-                            <button class="btn btn-success" ng-click="submitExceptionComment()">
+                            <button class="btn btn-success" ng-click="submitExceptionComment()" has-permission='PROCESSANALYSIS_PREQUALIFICATIONS'>
                                 <i class="fa fa-comment"></i> {{'label.anchor.save' | translate}}
                             </button>
                         </div>
@@ -393,12 +393,12 @@
 
                 <button ng-if="groupData.substatus.id==500"
                     ng-click="processAnalysisRequest('revalidateHardPolicy','label.button.prequalification.revalidateHardPolicies')"
-                    type="button" class="btn btn-success" has-permission='PROCESSANALYSIS_PREQUALIFICATIONS'>
+                    type="button" class="btn btn-success" has-permission='REVALIDATEHARDPOLICY_PREQUALIFICATIONS'>
                     {{'label.button.prequalification.revalidateHardPolicies' | translate}}
                 </button>
 
                 <button ng-if="groupData.substatus.id==400" ng-click="obSubmitEvidence()" type="button"
-                    class="btn btn-success" has-permission='PROCESSANALYSIS_PREQUALIFICATIONS'><i
+                    class="btn btn-success" has-permission='CREATE_DOCUMENT'><i
                         class="fa fa-upload"></i>{{'label.heading.uploaddocuments' | translate}}
                 </button>
                 <api-validate></api-validate>
@@ -482,9 +482,9 @@
                                 <td>{{renegotiation.comments}}</td>
                                 <td>{{renegotiation.status}}</td>
                                 <td>
-                                    <button ng-if="renegotiation.status==='PENDING' && currentSession.user.name==groupData.assignedUser" ng-click="processRenegotiation(renegotiation,'approveRenegotiation','label.button.approve')" class="btn btn-success">
+                                    <button ng-if="renegotiation.status==='PENDING' && currentSession.user.name==groupData.assignedUser" ng-click="processRenegotiation(renegotiation,'approveRenegotiation','label.button.approve')" class="btn btn-success" has-permission='APPROVERENEGOTIATION_PREQUALIFICATIONS'>
                                         <i class="fa fa-check-circle"></i> {{'label.button.acceptRenegotiation' | translate}}</button>
-                                    <button ng-if="renegotiation.status==='PENDING' && currentSession.user.name==groupData.assignedUser" ng-click="processRenegotiation(renegotiation,'rejectRenegotiation','label.button.reject')" class="btn btn-danger">
+                                    <button ng-if="renegotiation.status==='PENDING' && currentSession.user.name==groupData.assignedUser" ng-click="processRenegotiation(renegotiation,'rejectRenegotiation','label.button.reject')" class="btn btn-danger" has-permission='REJECTRENEGOTIATION_PREQUALIFICATIONS'>
                                         <i class="fa fa-check-circle"></i> Reject</button>
                                 </td>
                             </tr>
@@ -513,7 +513,7 @@
                         <td>
                             <a ng-click="downloadDocument(document)"><i class="fa fa-cloud-download"></i></a>
                             <a ng-show="document.fileIsImage" ng-click="previewDocument(document)"><i class="fa fa-eye"></i></a>
-                            <a ng-click="deletePrequalDocument(document.id,$index)"><i class="fa fa-times"></i></a>
+                            <a ng-if="document.canDelete !== false" ng-click="deletePrequalDocument(document.id,$index)"><i class="fa fa-times"></i></a>
                         </td>
                     </tr>
                     <tr>
@@ -547,7 +547,7 @@
                             <td>
                                 <a ng-click="downloadDocument(document)"><i class="fa fa-cloud-download"></i></a>
                                 <a ng-show="document.fileIsImage" ng-click="previewDocument(document)"><i class="fa fa-eye"></i></a>
-                                <a ng-click="deletePaeDocument(document.id,$index)"><i class="fa fa-times"></i></a>
+                                <a ng-if="document.canDelete !== false" ng-click="deletePaeDocument(document.id,$index)"><i class="fa fa-times"></i></a>
                             </td>
                         </tr>
                         <tr>
@@ -573,13 +573,13 @@
                         <div class="text-right">
                             <button ng-click="processAnalysisRequest('sendtoexception','label.button.sendtoexception')"
                                 type="button" class="btn btn-primary"
-                                has-permission='PROCESSANALYSIS_PREQUALIFICATIONS'>{{'label.button.sendtoexception' |
+                                has-permission='SENDTOEXCEPTION_PREQUALIFICATIONS'>{{'label.button.sendtoexception' |
                                 translate}}
                             </button>
 
                             <button ng-click="processAnalysisRequest('sendtoagency','label.button.sendtoagency')"
                                 type="button" class="btn btn-primary"
-                                has-permission='PROCESSANALYSIS_PREQUALIFICATIONS'>{{'label.button.sendtoagency' |
+                                has-permission='SENDTOAGENCY_PREQUALIFICATIONS'>{{'label.button.sendtoagency' |
                                 translate}}
                             </button>
                         </div>
@@ -589,7 +589,7 @@
                         ng-if="prequalificationType ==='analysis' && groupData.prequalificationType.value!='GROUP' && !groupData.prequalificationType.value=='PAE'">
                         <button
                             ng-click="processAnalysisRequest('sendtocommitee','label.button.prequalification.sendtoCommitteeWithoutException')"
-                            type="button" class="btn btn-primary" has-permission='PROCESSANALYSIS_PREQUALIFICATIONS'>
+                            type="button" class="btn btn-primary" has-permission='SENDTOCOMMITEE_PREQUALIFICATIONS'>
                             {{'label.button.prequalification.sendtoCommitteeWithoutException' | translate}}
                         </button>
 
@@ -603,7 +603,7 @@
                             <button ng-if="['renegotiations','analysis','agency'].includes(prequalificationType)"
                                 ng-click="processAnalysisRequest('restartflow','label.button.modifyapplication')"
                                 type="button" class="btn btn-warning"
-                                has-permission='PROCESSANALYSIS_PREQUALIFICATIONS'>
+                                has-permission='RESTARTFLOW_PREQUALIFICATIONS'>
                                 {{'label.button.modifyapplication' | translate}}
                             </button>
 
@@ -611,7 +611,7 @@
                                 ng-if="orangeValidationCount == 0 && redValidationCount == 0 && yellowValidationCount == 0 && groupData.prequalificationType.value!='PAE'"
                                 ng-click="processAnalysisRequest('sendToAnalysis','label.button.prequalification.sendToAnalysis')"
                                 type="button" class="btn btn-primary"
-                                has-permission='PROCESSANALYSIS_PREQUALIFICATIONS'>{{'label.button.prequalification.sendToAnalysis'
+                                has-permission='REQUESTANALYSIS_PREQUALIFICATIONS'>{{'label.button.prequalification.sendToAnalysis'
                                 | translate}}
                             </button>
 
@@ -619,7 +619,7 @@
                             <button ng-if="prequalificationType ==='agency'"
                                 ng-click="processAnalysisRequest('sendtoexception','label.button.prequalification.sendtoexception')"
                                 type="button" class="btn btn-primary"
-                                has-permission='PROCESSANALYSIS_PREQUALIFICATIONS'>
+                                has-permission='SENDTOEXCEPTION_PREQUALIFICATIONS'>
                                 {{'label.button.prequalification.sendtoexception' | translate}}
                             </button>
 
@@ -628,7 +628,7 @@
                                 ng-if="prequalificationType ==='agency' && orangeValidationCount == 0 && redValidationCount == 0 && yellowValidationCount == 0"
                                 ng-click="processAnalysisRequest('sendToAnalysis','label.button.prequalification.sendtoAnalysisWithoutException')"
                                 type="button" class="btn btn-primary"
-                                has-permission='PROCESSANALYSIS_PREQUALIFICATIONS'>
+                                has-permission='REQUESTANALYSIS_PREQUALIFICATIONS'>
                                 {{'label.button.prequalification.sendtoAnalysisWithoutException' | translate}}
                             </button>
 
@@ -639,7 +639,7 @@
                                 ng-if="prequalificationType ==='analysis' && groupData.prequalificationType.value!=='GROUP'"
                                 ng-click="processAnalysisRequest('approvecommitee','label.button.prequalification.sendtoCommitteeWithoutException')"
                                 type="button" class="btn btn-primary"
-                                has-permission='PROCESSANALYSIS_PREQUALIFICATIONS'>
+                                has-permission='APPROVECOMMITEE_PREQUALIFICATIONS'>
                                 {{'label.button.prequalification.sendtoCommitteeWithoutException' | translate}}
                             </button>
 
@@ -648,7 +648,7 @@
                                 ng-if="prequalificationType ==='analysis' && groupData.prequalificationType.value=='PAE'"
                                 ng-click="processAnalysisRequest('approvecommiteeWhitExc','label.button.prequalification.sendtoexception')"
                                 type="button" class="btn btn-primary"
-                                has-permission='PROCESSANALYSIS_PREQUALIFICATIONS'>
+                                has-permission='APPROVECOMMITEEWHITEXC_PREQUALIFICATIONS'>
                                 {{'label.button.prequalification.sendtoexception' | translate}}
                             </button>
 
@@ -657,7 +657,7 @@
                             <button ng-if="prequalificationType ==='exceptionsqueue'"
                                 ng-click="processAnalysisRequest('sendToAnalysis','label.button.prequalification.sendToAnalysis')"
                                 type="button" class="btn btn-primary"
-                                has-permission='PROCESSANALYSIS_PREQUALIFICATIONS'>
+                                has-permission='REQUESTANALYSIS_PREQUALIFICATIONS'>
                                 {{'label.button.prequalification.sendToAnalysis' | translate}}
                             </button>
 
@@ -668,7 +668,7 @@
                                 ng-if="prequalificationType ==='committeeapprovals' && groupData.prequalificationType.value=='PAE'"
                                 ng-click="processAnalysisRenegotiation('sendToRenegotiation','label.button.sendRenegotiation')"
                                 type="button" class="btn btn-default"
-                                has-permission='PROCESSANALYSIS_PREQUALIFICATIONS'>
+                                has-permission='SENDTORENEGOTIATION_PREQUALIFICATIONS'>
                                 <i class="fa fa-arrow-circle-left"></i>
                                 {{'label.button.sendRenegotiation' | translate}}
                             </button>
@@ -679,12 +679,12 @@
                         <div class="text-right m-1 ms-auto" ng-if="groupData.prequalificationType.value=='PAE'">
 
                             <!--<button ng-if="prequalificationType !=='renegotiations' &&  groupData.prequalificationType.value=='PAE'" ng-click="rejectPrequalification()"
-                                type="button" class="btn btn-danger" has-permission='PROCESSANALYSIS_PREQUALIFICATIONS'>
+                                type="button" class="btn btn-danger" has-permission='REJECTANALYSIS_PREQUALIFICATIONS'>
                             {{'label.button.reject' | translate}}
                         </button>-->
                             <button ng-if="groupData.prequalificationType.value=='PAE' && prequalificationType !=='renegotiations'"
                                 ng-click="rejectPrequalification()" type="button" class="btn btn-danger"
-                                has-permission='PROCESSANALYSIS_PREQUALIFICATIONS'>
+                                has-permission='REJECTANALYSIS_PREQUALIFICATIONS'>
                                 {{'label.button.reject' | translate}}
                             </button>
 
@@ -707,7 +707,7 @@
                                 ))"
                                 ng-click="processAnalysisRequest('approveCommittee','label.button.approve')"
                                 type="button" class="btn btn-primary"
-                                has-permission='PROCESSANALYSIS_PREQUALIFICATIONS'>
+                                has-permission='APPROVECOMMITTEE_PREQUALIFICATIONS'>
                                 {{'label.button.approve' | translate}}
                             </button>
 
@@ -725,7 +725,7 @@
                                 ng-click="processAnalysisRequest('recommendCommittee','label.button.recommend')"
                                 type="button"
                                 class="btn btn-primary"
-                                has-permission='PROCESSANALYSIS_PREQUALIFICATIONS'>
+                                has-permission='RECOMMENDCOMMITTEE_PREQUALIFICATIONS'>
                                 {{'label.button.recommend' | translate}}
                             </button>
 
@@ -733,7 +733,7 @@
                                 ng-if="prequalificationType ==='analysis' && groupData.prequalificationType.value!='PAE'"
                                 ng-click="processAnalysisRequest('approveanalysis','label.button.approve')"
                                 type="button" class="btn btn-primary"
-                                has-permission='PROCESSANALYSIS_PREQUALIFICATIONS'>
+                                has-permission='APPROVEANALYSIS_PREQUALIFICATIONS'>
                                 {{'label.button.approve' | translate}}
                             </button>
 
@@ -746,45 +746,45 @@
                         <div class="col-sm-6 text-left" ng-if="prequalificationType==='analysis'">
                             <button ng-click="processAnalysisRequest('requestupdates','label.button.delaytoaccounting')"
                                 type="button" class="btn btn-warning"
-                                has-permission='PROCESSANALYSIS_PREQUALIFICATIONS'>{{'label.button.delaytoaccounting' |
+                                has-permission='REQUESTUPDATE_PREQUALIFICATIONS'>{{'label.button.delaytoaccounting' |
                                 translate}}
                             </button>
                             <button ng-if="prequalificationType ==='analysis'"
                                 ng-click="processAnalysisRequest('approveanalysis','label.button.approve')"
                                 type="button" class="btn btn-success"
-                                has-permission='PROCESSANALYSIS_PREQUALIFICATIONS'>
+                                has-permission='APPROVEANALYSIS_PREQUALIFICATIONS'>
                                 {{'label.button.approve' | translate}}
                             </button>
                         </div>
                         <div class="col-sm-6 text-left" ng-if="prequalificationType==='exceptionsqueue'">
                             <button ng-click="processAnalysisRequest('requestupdates','label.button.sendToPrevious')"
                                 type="button" class="btn btn-warning"
-                                has-permission='PROCESSANALYSIS_PREQUALIFICATIONS'>{{'label.button.sendToPrevious' |
+                                has-permission='REQUESTUPDATE_PREQUALIFICATIONS'>{{'label.button.sendToPrevious' |
                                 translate}}
                             </button>
                             <button
                                 ng-click="processAnalysisRequest('sendToAnalysis','label.button.prequalification.sendToAnalysis')"
                                 type="button" class="btn btn-primary"
-                                has-permission='PROCESSANALYSIS_PREQUALIFICATIONS'>{{'label.button.prequalification.sendToAnalysis'
+                                has-permission='REQUESTANALYSIS_PREQUALIFICATIONS'>{{'label.button.prequalification.sendToAnalysis'
                                 | translate}}
                             </button>
                         </div>
                         <div class="col-sm-6 text-left" ng-if="prequalificationType==='agency'">
                             <button ng-click="processAnalysisRequest('requestupdates','label.button.sendToPrevious')"
                                 type="button" class="btn btn-warning"
-                                has-permission='PROCESSANALYSIS_PREQUALIFICATIONS'>{{'label.button.sendToPrevious' |
+                                has-permission='REQUESTUPDATE_PREQUALIFICATIONS'>{{'label.button.sendToPrevious' |
                                 translate}}
                             </button>
                             <button ng-if="groupData.status.value === 'AGENCY_LEAD_PENDING_APPROVAL'"
                                 ng-click="processAnalysisRequest('sendToAnalysis','label.button.prequalification.sendToAnalysis')"
                                 type="button" class="btn btn-primary"
-                                has-permission='PROCESSANALYSIS_PREQUALIFICATIONS'>{{'label.button.prequalification.sendToAnalysis'
+                                has-permission='REQUESTANALYSIS_PREQUALIFICATIONS'>{{'label.button.prequalification.sendToAnalysis'
                                 | translate}}
                             </button>
                             <button ng-if="groupData.status.value === 'AGENCY_LEAD_PENDING_APPROVAL_WITH_EXCEPTIONS'"
                                 ng-click="processAnalysisRequest('sendtoexception','label.button.prequalification.sendtoexception')"
                                 type="button" class="btn btn-primary"
-                                has-permission='PROCESSANALYSIS_PREQUALIFICATIONS'>{{'label.button.prequalification.sendtoexception'
+                                has-permission='SENDTOEXCEPTION_PREQUALIFICATIONS'>{{'label.button.prequalification.sendtoexception'
                                 | translate}}
                             </button>
                         </div>
@@ -793,12 +793,12 @@
                             <button
                                 ng-click="processAnalysisRequest('sendToAnalysis','label.button.prequalification.sendToAnalysis')"
                                 type="button" class="btn btn-warning"
-                                has-permission='PROCESSANALYSIS_PREQUALIFICATIONS'>{{'label.button.prequalification.sendToAnalysis'
+                                has-permission='REQUESTANALYSIS_PREQUALIFICATIONS'>{{'label.button.prequalification.sendToAnalysis'
                                 | translate}}
                             </button>
                             <button ng-click="processAnalysisRequest('approveCommittee','label.button.approve')"
                                 type="button" class="btn btn-primary"
-                                has-permission='PROCESSANALYSIS_PREQUALIFICATIONS'>{{'label.button.approve' |
+                                has-permission='APPROVECOMMITTEE_PREQUALIFICATIONS'>{{'label.button.approve' |
                                 translate}}
                             </button>
                         </div>
@@ -806,7 +806,7 @@
                         <div class="col-sm-6 text-right">
                             <button ng-click="processAnalysisRequest('rejectanalysis','label.button.reject')"
                                 type="button" class="btn btn-danger"
-                                has-permission='PROCESSANALYSIS_PREQUALIFICATIONS'>{{'label.button.reject' | translate}}
+                                has-permission='REJECTANALYSIS_PREQUALIFICATIONS'>{{'label.button.reject' | translate}}
                             </button>
                         </div>
                     </div>
@@ -815,17 +815,17 @@
 
                     <div class="text-left m-1">
                         <button ng-click="processAnalysisRequest('sendtoexception','label.button.sendtoexception')" type="button"
-                                class="btn btn-primary" has-permission='PROCESSANALYSIS_PREQUALIFICATIONS'>{{'label.button.sendtoexception' | translate}}
+                                class="btn btn-primary" has-permission='SENDTOEXCEPTION_PREQUALIFICATIONS'>{{'label.button.sendtoexception' | translate}}
                         </button>
 
                         <button ng-click="processAnalysisRequest('requestupdates','label.button.delaytoaccounting')" type="button"
-                                class="btn btn-warning" has-permission='PROCESSANALYSIS_PREQUALIFICATIONS'>{{'label.button.delaytoaccounting' | translate}}
+                                class="btn btn-warning" has-permission='REQUESTUPDATE_PREQUALIFICATIONS'>{{'label.button.delaytoaccounting' | translate}}
                         </button>
                     </div>
 
                     <div class="text-right m-1 ms-auto">
                         <button ng-click="processAnalysisRequest('sendtoagency','label.button.sendtoagency')" type="button"
-                                class="btn btn-primary" has-permission='PROCESSANALYSIS_PREQUALIFICATIONS'>{{'label.button.sendtoagency' | translate}}
+                                class="btn btn-primary" has-permission='SENDTOAGENCY_PREQUALIFICATIONS'>{{'label.button.sendtoagency' | translate}}
                         </button>
                     </div>
 

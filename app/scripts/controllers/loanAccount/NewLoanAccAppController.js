@@ -819,6 +819,61 @@
 
             scope.datatableAccordionOpen = {};
 
+            /**
+             * E2-01: campos que usan las plantillas del pagaré (PromissoryNoteTemplateOne..Six). En la base admiten NULL,
+             * así que el wizard no los pedía; aquí se marcan como obligatorios (asterisco y ng-required) y
+             * validatePagareRequiredFields impide enviar la solicitud sin ellos. El guardado parcial no se bloquea.
+             */
+            var PAGARE_REQUIRED_COLUMNS = {
+                'p_solicitante': ['direccion_notificaciones', 'readWrite_cd_puede_leer_escribir'],
+                'p_destino': ['loanPurposeOptionsPAE_cd_destino', 'detalle_del_destino_de_credito'],
+                'p_fiador': ['primer_nombre', 'primer_apellido', 'DPI_fiador_tercero', 'direccion_notificaciones',
+                    'readWrite_cd_puede_leer_escribir']
+            };
+
+            function markPagareRequiredColumns(datatable) {
+                var columns = datatable && PAGARE_REQUIRED_COLUMNS[datatable.registeredTableName];
+                if (!columns || !datatable.columnHeaderData) { return; }
+                angular.forEach(datatable.columnHeaderData, function (column) {
+                    if (columns.indexOf(column.columnName) !== -1) {
+                        column.isColumnNullable = false;
+                    }
+                });
+            }
+
+            function isBlankValue(value) {
+                return value === undefined || value === null || (typeof value === 'string' && value.trim() === '');
+            }
+
+            /** Revisa los campos del pagaré en cada fila (solicitante, cada destino y, si aplica, cada fiador). */
+            scope.validatePagareRequiredFields = function () {
+                if (!scope.datatables || !scope.formData.datatables) { return true; }
+                var missing = [];
+                angular.forEach(scope.datatables, function (datatable, index) {
+                    var tableName = datatable.registeredTableName;
+                    var columns = PAGARE_REQUIRED_COLUMNS[tableName];
+                    var tableData = scope.formData.datatables[index];
+                    if (!columns || !tableData || !tableData.data) { return; }
+                    if (tableName === 'p_fiador' && !scope.shouldShowFiadorStep()) { return; }
+                    var rows = datatable._isMultiple ? tableData.data : [tableData.data];
+                    angular.forEach(rows, function (row, rowIndex) {
+                        var fields = columns.filter(function (columnName) { return isBlankValue(row && row[columnName]); })
+                            .map(function (columnName) {
+                                return tableName === 'p_fiador' ? scope.fiadorLabel(columnName) : translate.instant(columnName);
+                            });
+                        if (fields.length) {
+                            var rowLabel = translate.instant(tableName) + (datatable._isMultiple ? ' ' + (rowIndex + 1) : '');
+                            missing.push(rowLabel + ': ' + fields.join(', '));
+                        }
+                    });
+                });
+                if (missing.length) {
+                    alert(translate.instant('error.msg.pae.pagare.required.fields') + '\n\n' + missing.join('\n'));
+                    return false;
+                }
+                return true;
+            };
+
             scope.handleDatatables = function (datatables) {
                 if (!_.isUndefined(datatables) && datatables.length > 0) {
                     scope.formData.datatables = [];
@@ -832,6 +887,7 @@
                         datatable._isMultiple = !!hasIdPk;
                         var isMultiple = datatable._isMultiple;
                         scope.updateColumnHeaders(datatable.columnHeaderData);
+                        markPagareRequiredColumns(datatable);
 
                         if (isMultiple) {
                             scope.formData.datatables[index] = {
@@ -1336,6 +1392,10 @@
                 if (!justAssignValues) {
 
                     if (!scope.validatRequiredPaeDocs()){
+                        return;
+                    }
+
+                    if (!scope.validatePagareRequiredFields()) {
                         return;
                     }
 
@@ -1875,6 +1935,17 @@
                 'fiador moral': ['YesNo_cd_dispuesto_firmar_solicitud_titulo'],
                 'otorgante de la garantía': ['YesNo_cd_dispuesto_firmar_solicitud_titulo']
             };
+            /**
+             * E5-01: p_fiador comparte nombres de columna con p_solicitante, así que sus preguntas usaban los textos de la
+             * clienta ("Cliente maneja el negocio"...). En la sección del fiador se usa primero "label.fiador.<columna>" y,
+             * si no existe, la etiqueta general de la columna.
+             */
+            scope.fiadorLabel = function (columnName) {
+                var key = 'label.fiador.' + columnName;
+                var text = translate.instant(key);
+                return (text && text !== key) ? text : translate.instant(columnName);
+            };
+
             scope.showFiadorColumn = function (columnName, dtIndex, rowIndex) {
                 if (!scope.fiadorDatatable || scope.fiadorDatatableIndex == null) { return true; }
                 if (FIADOR_ALWAYS_SHOW_COLUMNS.indexOf(columnName) !== -1) { return true; }
@@ -1903,23 +1974,38 @@
 
                 var file = $files[0];
                 var maxSize = 5; // 5MB
-                if (file) {
-                    let size = file.size;
-                    if ((size / (1024 * 1024)).toFixed(1) > maxSize) {
-                        alert('File size: ' + (size / (1024 * 1024)).toFixed(1) + 'MB exceeds limit: ' + maxSize + 'MB. Please select a smaller file.');
-                        // Clear the file input element
-                        var inputElement = document.getElementById('grFile_' + parentIndex + '_' + childIndex);
+                // Limpia el archivo rechazado del campo (los inputs se llaman grFile_X_Y_r o grFile_X_Y_nr)
+                var rejectGuarantyFile = function () {
+                    ['_r', '_nr'].forEach(function (suffix) {
+                        var inputElement = document.getElementById('grFile_' + parentIndex + '_' + childIndex + suffix);
                         if (inputElement) {
                             inputElement.value = '';
                         }
-                        // Clear the ng-model binding
-                        if (scope.guarantyFiles && scope.guarantyFiles[parentIndex]) {
-                            scope.guarantyFiles[parentIndex][childIndex] = null;
-                        }
-                        // Remove any previously stored doc data for this slot
-                        if (scope.paeRequiredGuaranteeDocuments["GUARANTEEDOC_"+(currentDoc.id)]) {
-                            delete scope.paeRequiredGuaranteeDocuments["GUARANTEEDOC_"+(currentDoc.id)][parentIndex];
-                        }
+                    });
+                    // Clear the ng-model binding
+                    if (scope.guarantyFiles && scope.guarantyFiles[parentIndex]) {
+                        scope.guarantyFiles[parentIndex][childIndex] = null;
+                    }
+                    // Remove any previously stored doc data for this slot
+                    if (scope.paeRequiredGuaranteeDocuments["GUARANTEEDOC_"+(currentDoc.id)]) {
+                        delete scope.paeRequiredGuaranteeDocuments["GUARANTEEDOC_"+(currentDoc.id)][parentIndex];
+                    }
+                };
+                if (file) {
+                    // E1-07: el atributo accept solo filtra el diálogo; con "Mostrar todos los archivos" se puede elegir otro tipo
+                    var allowedExtensions = acceptedExtensionsFor(currentDoc.acceptedFormat);
+                    if (allowedExtensions && !hasAllowedExtension(file.name, allowedExtensions)) {
+                        alert(translate.instant('error.msg.pae.document.invalid.format', {
+                            format: currentDoc.acceptedFormat,
+                            extensions: allowedExtensions.map(function (ext) { return '.' + ext; }).join(', ')
+                        }));
+                        rejectGuarantyFile();
+                        return;
+                    }
+                    let size = file.size;
+                    if ((size / (1024 * 1024)).toFixed(1) > maxSize) {
+                        alert('File size: ' + (size / (1024 * 1024)).toFixed(1) + 'MB exceeds limit: ' + maxSize + 'MB. Please select a smaller file.');
+                        rejectGuarantyFile();
                         return;
                     }
                 }
@@ -1977,6 +2063,27 @@
                     }
                 }
                 scope.requiresGuaranteeDocuments =  requiresGuaranteeDocs;
+            }
+
+            var PAE_FORMAT_EXTENSIONS = {
+                'PDF': ['pdf'],
+                'IMAGE': ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp', 'heic'],
+                'PDF/IMAGE': ['pdf', 'jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp', 'heic'],
+                'WORD': ['doc', 'docx'],
+                'EXCEL': ['xls', 'xlsx']
+            };
+
+            /** Extensiones permitidas para el formato del documento requerido; null si el formato no restringe. */
+            function acceptedExtensionsFor(typeAccepted) {
+                if (!typeAccepted) {
+                    return null;
+                }
+                return PAE_FORMAT_EXTENSIONS[String(typeAccepted).trim().toUpperCase()] || null;
+            }
+
+            function hasAllowedExtension(fileName, allowedExtensions) {
+                var match = /\.([a-z0-9]+)$/i.exec(fileName || '');
+                return !!match && allowedExtensions.indexOf(match[1].toLowerCase()) !== -1;
             }
 
             scope.processAcceptedType= function (typeAccepted){
@@ -2381,6 +2488,16 @@
                 return toDate(String(value), scope.df, scope.optlang && scope.optlang.code);
             }
 
+            /** Separador decimal del idioma de la sesión (',' en español, '.' en inglés). */
+            function decimalSeparator() {
+                try {
+                    var formatted = (1.5).toLocaleString(scope.optlang && scope.optlang.code ? scope.optlang.code : undefined);
+                    var sep = formatted.replace(/\d/g, '').charAt(0);
+                    return sep || '.';
+                } catch (e) {
+                    return '.';
+                }
+            }
             function loadEditDatatableRows(loanId) {
                 return new Promise(function (resolve) {
                     resourceFactory.DataTablesResource.getAllDataTables({apptable: 'm_loan'}, function (tables) {
@@ -2404,6 +2521,12 @@
                                         } else if (h.columnDisplayType === 'DATETIME') {
                                             var d = parseApiDate(v);
                                             v = d ? {date: d, time: new Date(d.getTime())} : null;
+                                        } else if (h.columnDisplayType === 'DECIMAL' && v !== null && v !== undefined && v !== ''
+                                            && /^-?\d+(\.\d+)?$/.test(String(v))) {
+                                            // El backend devuelve los decimales con punto ("200000.00") y el guardado los reenvía con el
+                                            // locale de la sesión: en español el punto es separador de miles y el monto se multiplicaba
+                                            // por 100 en cada guardado. Se pasan al separador decimal del idioma ("200000,00").
+                                            v = String(v).replace('.', decimalSeparator());
                                         } else if (h.columnDisplayType === 'BOOLEAN' && v !== null && v !== undefined) {
                                             v = String(v === true || v === 'true' || v === 1 || v === '1');
                                         } else if ((h.columnDisplayType === 'CODELOOKUP' || h.columnDisplayType === 'CODEVALUE' || h.columnDisplayType === 'INTEGER')
