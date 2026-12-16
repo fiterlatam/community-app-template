@@ -2392,6 +2392,16 @@
                 return toDate(String(value), scope.df, scope.optlang && scope.optlang.code);
             }
 
+            /** Separador decimal del idioma de la sesión (',' en español, '.' en inglés). */
+            function decimalSeparator() {
+                try {
+                    var formatted = (1.5).toLocaleString(scope.optlang && scope.optlang.code ? scope.optlang.code : undefined);
+                    var sep = formatted.replace(/\d/g, '').charAt(0);
+                    return sep || '.';
+                } catch (e) {
+                    return '.';
+                }
+            }
             function loadEditDatatableRows(loanId) {
                 return new Promise(function (resolve) {
                     resourceFactory.DataTablesResource.getAllDataTables({apptable: 'm_loan'}, function (tables) {
@@ -2415,6 +2425,12 @@
                                         } else if (h.columnDisplayType === 'DATETIME') {
                                             var d = parseApiDate(v);
                                             v = d ? {date: d, time: new Date(d.getTime())} : null;
+                                        } else if (h.columnDisplayType === 'DECIMAL' && v !== null && v !== undefined && v !== ''
+                                            && /^-?\d+(\.\d+)?$/.test(String(v))) {
+                                            // El backend devuelve los decimales con punto ("200000.00") y el guardado los reenvía con el
+                                            // locale de la sesión: en español el punto es separador de miles y el monto se multiplicaba
+                                            // por 100 en cada guardado. Se pasan al separador decimal del idioma ("200000,00").
+                                            v = String(v).replace('.', decimalSeparator());
                                         } else if (h.columnDisplayType === 'BOOLEAN' && v !== null && v !== undefined) {
                                             v = String(v === true || v === 'true' || v === 1 || v === '1');
                                         } else if ((h.columnDisplayType === 'CODELOOKUP' || h.columnDisplayType === 'CODEVALUE' || h.columnDisplayType === 'INTEGER')
